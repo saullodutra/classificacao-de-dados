@@ -7,8 +7,9 @@ import java.util.function.Supplier;
 
 /**
  * Menu do TP2: representações de grafo do modelo UML, leitura dos arquivos .gr do professor
- * e os algoritmos (buscas, ordenação topológica, Kruskal, Prim, Bellman-Ford e Dijkstra),
- * cada um com o grafo de entrada, o resultado e o tempo de execução.
+ * e os algoritmos (buscas, ordenação topológica, Kruskal, Prim, Bellman-Ford, Dijkstra,
+ * Floyd-Warshall e Ford-Fulkerson), cada um com o grafo de entrada, o resultado e o tempo
+ * de execução. A opção 12 roda o experimento LA x MA (classe Experimento).
  *
  * Compilar:  javac -d bin src/*.java
  * Executar:  java -cp bin Main      (rodar na pasta do projeto, onde fica a pasta grafos/)
@@ -37,7 +38,10 @@ public class Main {
             System.out.println("6. Arvore geradora minima - Prim");
             System.out.println("7. Caminho minimo de origem unica - Bellman-Ford");
             System.out.println("8. Caminho minimo de origem unica - Dijkstra");
-            System.out.println("9. Ler um grafo do professor (.gr) e rodar os algoritmos (LA e MA)");
+            System.out.println("9. Caminho minimo entre todos os pares - Floyd-Warshall");
+            System.out.println("10. Fluxo maximo - Ford-Fulkerson");
+            System.out.println("11. Ler um grafo do professor (.gr) e rodar os algoritmos (LA e MA)");
+            System.out.println("12. Experimento LA x MA (Bellman-Ford e Dijkstra nos 15 grafos)");
             System.out.println("0. Sair");
             System.out.print("Opcao: ");
             if (!in.hasNextLine()) {
@@ -66,7 +70,12 @@ public class Main {
                     }
                     case "8" -> demonstrar("Dijkstra (origem s)", Exemplos::digrafoDijkstra,
                             g -> new Dijkstra(g, 0), Dijkstra::relatorio);
-                    case "9" -> rodarArquivo(in);
+                    case "9" -> demonstrar("Floyd-Warshall", Exemplos::digrafoFloydWarshall,
+                            FloydWarshall::new, FloydWarshall::relatorio);
+                    case "10" -> demonstrar("Ford-Fulkerson (fonte s, sumidouro t)", Exemplos::redeFluxo,
+                            g -> new FordFulkerson(g, 0, 5), FordFulkerson::relatorio);
+                    case "11" -> rodarArquivo(in);
+                    case "12" -> rodarExperimento(in);
                     case "0" -> {
                         return;
                     }
@@ -100,6 +109,14 @@ public class Main {
 
         titulo("Digrafo do Dijkstra (Cormen)");
         System.out.print(Exemplos.digrafoDijkstra(LA));
+
+        titulo("Digrafo do Floyd-Warshall (Cormen, pesos negativos)");
+        System.out.print(Exemplos.digrafoFloydWarshall(LA));
+        System.out.println("Mesmo digrafo como matriz (pesos):");
+        System.out.print(((AdjMatrixGraph) Exemplos.digrafoFloydWarshall(MA)).imprimirMatriz());
+
+        titulo("Rede de fluxo do Ford-Fulkerson (Cormen, peso = capacidade)");
+        System.out.print(Exemplos.redeFluxo(LA));
 
         titulo("Digrafo ponderado (sample.gr do enunciado)");
         System.out.print(Exemplos.digrafoPonderado(LA));
@@ -193,6 +210,35 @@ public class Main {
                     + (Arrays.equals(bf.getDist(), dij.getDist()) ? " (mesmas distancias do Bellman-Ford)"
                                                                   : " (DIFERENTE do Bellman-Ford!)"));
             imprimirTempo(nsDij);
+
+            long nsFw = medir(() -> new FloydWarshall(g));
+            FloydWarshall fw = new FloydWarshall(g);
+            System.out.println("-- Floyd-Warshall: " + fw.paresAlcancaveis() + " pares com caminho, maior distancia = "
+                    + GraphUtils.formatarPeso(fw.maiorDistancia())
+                    + (Arrays.equals(fw.getDist()[0], dij.getDist()) ? " (linha 0 igual ao Dijkstra)"
+                                                                     : " (linha 0 DIFERENTE do Dijkstra!)"));
+            imprimirTempo(nsFw);
+
+            int t = g.numVertices() - 1;
+            long nsFf = medir(() -> new FordFulkerson(g, 0, t));
+            FordFulkerson ff = new FordFulkerson(g, 0, t);
+            System.out.println("-- Ford-Fulkerson de 0 ate " + t + ": fluxo maximo = "
+                    + GraphUtils.formatarPeso(ff.getFluxoMaximo()) + " (" + ff.getCaminhosAumentantes()
+                    + " caminhos aumentantes; corte minimo = " + GraphUtils.formatarPeso(ff.capacidadeCorteMinimo())
+                    + "; restricoes " + (ff.fluxoValido() ? "ok" : "VIOLADAS") + ")");
+            imprimirTempo(nsFf);
+        }
+    }
+
+    /** Opção 12: pergunta o número de repetições e roda o experimento, gravando o CSV. */
+    private static void rodarExperimento(Scanner in) {
+        System.out.print("Repeticoes por configuracao (Enter = " + Experimento.REPS_PADRAO + ", minimo 10): ");
+        String r = in.hasNextLine() ? in.nextLine().trim() : "";
+        int reps = r.isEmpty() ? Experimento.REPS_PADRAO : Math.max(10, Integer.parseInt(r));
+        try {
+            Experimento.executar(PASTA_GRAFOS, reps, Experimento.AQUEC_PADRAO, Experimento.SAIDA_PADRAO, 2026L);
+        } catch (IOException e) {
+            System.out.println("Erro no experimento: " + e.getMessage());
         }
     }
 

@@ -1,10 +1,13 @@
-# TP2 - Grafos (Algoritmos e Classificação de Dados) - Parte 2
+# TP2 - Grafos (Algoritmos e Classificação de Dados)
 
-Até aqui o TP2 tem:
+O TP2 tem:
 - as classes de grafo do modelo UML da disciplina (`Graph.pdf`);
 - a leitura dos arquivos `.gr` do GTgraph fornecidos pelo professor;
 - as buscas em largura e em profundidade (parte 1);
 - a ordenação topológica, Kruskal, Prim, Bellman-Ford e Dijkstra (parte 2);
+- Floyd-Warshall e Ford-Fulkerson (parte 3);
+- o experimento LA × MA com Bellman-Ford e Dijkstra, com os boxplots e os testes de hipótese;
+- o artigo em LaTeX (`relatorio/artigo.tex` e `relatorio/artigo.pdf`);
 - um menu que mostra o grafo de entrada, o algoritmo executado, o resultado e o tempo de execução.
 
 ## Como rodar
@@ -20,7 +23,7 @@ No VS Code: abrir a pasta do projeto (File > Open Folder) e rodar `src/Main.java
 
 ## Menu
 
-Cada opção de 2 a 8 roda o algoritmo num grafo de exemplo do Cormen, primeiro em LA e
+Cada opção de 2 a 10 roda o algoritmo num grafo de exemplo do Cormen, primeiro em LA e
 depois em MA, mostrando o grafo de entrada, o resultado e o tempo.
 
 1. Mostra os grafos de exemplo como lista de adjacência e alguns também como matriz.
@@ -33,10 +36,16 @@ depois em MA, mostrando o grafo de entrada, o resultado e o tempo.
 7. Bellman-Ford no dígrafo do Cormen com pesos negativos (origem `s`: t = 2, x = 4, y = 7,
    z = -2) e numa variante com ciclo negativo, que o algoritmo detecta.
 8. Dijkstra no dígrafo do Cormen (origem `s`: t = 8, x = 9, y = 5, z = 7).
-9. Lista os 15 grafos do professor (pasta `grafos/`), lê o escolhido nas duas representações
+9. Floyd-Warshall no dígrafo do Cormen com pesos negativos (mostra a matriz D final, igual à do livro,
+   e os caminhos a partir do vértice 1).
+10. Ford-Fulkerson na rede de fluxo do Cormen (fonte `s`, sumidouro `t`): fluxo em cada aresta,
+    fluxo máximo 23 e corte mínimo.
+11. Lista os 15 grafos do professor (pasta `grafos/`), lê o escolhido nas duas representações
    e roda todos os algoritmos acima, mostrando um resumo do resultado e o tempo de cada um.
    Kruskal e Prim rodam numa versão não dirigida do grafo (ver abaixo). A saída também
-   confere se Dijkstra e Bellman-Ford encontraram as mesmas distâncias.
+   confere se Dijkstra e Bellman-Ford encontraram as mesmas distâncias. O Ford-Fulkerson usa o
+   vértice 0 como fonte e o último como sumidouro.
+12. Roda o experimento completo (ver abaixo) e grava os CSV em `resultados/`.
 
 Os tempos são medidos com `System.nanoTime()`, só em volta do algoritmo, depois de 5
 execuções de aquecimento da JVM, que são descartadas.
@@ -72,6 +81,9 @@ Demais classes:
 | `CaminhoMinimo` | Base de Bellman-Ford e Dijkstra: `INITIALIZE-SINGLE-SOURCE`, `RELAX`, caminho e relatório |
 | `BellmanFord` | Caminho mínimo de origem única; aceita peso negativo e detecta ciclo negativo |
 | `Dijkstra` | Caminho mínimo de origem única com fila de prioridade mínima; recusa peso negativo |
+| `FloydWarshall` | Caminho mínimo entre todos os pares, com as matrizes D e PI; detecta ciclo negativo |
+| `FordFulkerson` | Fluxo máximo; caminho aumentante por BFS (Edmonds-Karp), com fluxo por aresta e corte mínimo |
+| `Experimento` | Experimento LA × MA: tempos e memória nos 15 grafos, gravados em CSV |
 | `Exemplos` | Grafos pequenos (do Cormen e do enunciado) para conferir os algoritmos à mão |
 | `Main` | Menu |
 
@@ -125,11 +137,34 @@ Os algoritmos usam só os métodos de `IGraph`, então funcionam com as duas rep
 - Densidade: D = |E| / (|V|(|V|-1)) para dígrafos, como no enunciado; no grafo não dirigido
   cada aresta conta nos dois sentidos.
 
-## O que falta
+## Experimento
 
-- Floyd-Warshall (caminho mínimo entre todos os pares);
-- Ford-Fulkerson (fluxo máximo);
-- o experimento LA × MA com Bellman-Ford e Dijkstra nos 15 grafos (pelo menos 10 execuções
-  por configuração, com os tempos salvos para os boxplots);
-- as opções desses itens no menu;
-- o artigo com os resultados.
+```
+./roda_experimento.sh          # compila, roda o experimento (alguns minutos) e grava resultados/*.csv
+python3 analise/analise.py     # estatísticas, testes, boxplots e tabelas do artigo
+cd relatorio && latexmk -pdf artigo.tex
+```
+
+- Fatores: representação (LA, MA) e tipo de grafo (esparso = densidade nominal 0,2; denso = 1,0).
+  As outras densidades aparecem nos boxplots e no teste de Kruskal-Wallis.
+- 30 execuções por configuração (1.800 medições), origem no vértice 0, ordem das combinações
+  sorteada em cada rodada, aquecimento global e por arquivo, tempo medido só em volta do algoritmo.
+- Antes de medir, o programa confere que LA e MA, com Bellman-Ford e Dijkstra, dão as mesmas distâncias.
+- Testes: Mann-Whitney bilateral com correção de Holm (os tempos não são normais pelo Shapiro-Wilk).
+
+Resultado (experimento rodado no PC do João: Ryzen 3 3200G, 16 GB, Windows): a LA foi mais rápida em
+quase todas as configurações (1,6 a 2,9× no Bellman-Ford e 1,2 a 1,6× no Dijkstra), mas a vantagem dela
+diminui quando a densidade cresce. No grafo de 500 vértices mais denso, a MA foi 1,4× mais rápida no
+Bellman-Ford e as duas empataram no Dijkstra. Os grafos densos foram 2,0 a 9,9× mais lentos. As duas
+hipóteses nulas foram rejeitadas (23 das 24 comparações com p < 10⁻⁶). Os detalhes estão no artigo.
+
+| Pasta / arquivo | Conteúdo |
+|---|---|
+| `resultados/tempos.csv` | cada tempo individual (gerado pelo experimento) |
+| `resultados/memoria.csv` | memória de cada representação (gerado pelo experimento) |
+| `analise/saida/estatisticas.csv` | média, mediana, desvio, CV e IC 95% |
+| `analise/saida/testes_hipoteses.csv` | testes dos fatores A e B |
+| `analise/saida/kruskal_wallis.csv` | comparação entre as cinco densidades |
+| `relatorio/` | artigo, figuras e tabelas |
+
+Rodando de novo em outra máquina os valores mudam; o script e a análise geram tudo de novo.

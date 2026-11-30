@@ -131,6 +131,45 @@ public final class Exemplos {
         return g;
     }
 
+    /**
+     * Dígrafo do Floyd-Warshall do Cormen (vértices 1 a 5, com pesos negativos e sem ciclo negativo).
+     * Matriz D esperada (linha = origem):
+     *   1: 0  1 -3  2 -4
+     *   2: 3  0 -4  1 -1
+     *   3: 7  4  0  5  3
+     *   4: 2 -1 -5  0 -2
+     *   5: 8  5  1  6  0
+     */
+    public static IGraph digrafoFloydWarshall(GraphReader.Representacao rep) {
+        IGraph g = novo(5, GraphType.DIRECTED, rep);
+        rotular(g, "1", "2", "3", "4", "5");
+        int[][] arcos = {
+            {1, 2, 3}, {1, 3, 8}, {1, 5, -4}, {2, 4, 1}, {2, 5, 7},
+            {3, 2, 4}, {4, 1, 2}, {4, 3, -5}, {5, 4, 6}
+        };
+        for (int[] a : arcos) {
+            g.addEdge(a[0] - 1, a[1] - 1, a[2]);
+        }
+        return g;
+    }
+
+    /**
+     * Rede de fluxo do Cormen (fonte s, sumidouro t, vértices v1 a v4); o peso é a capacidade.
+     * Fluxo máximo esperado: 23.
+     */
+    public static IGraph redeFluxo(GraphReader.Representacao rep) {
+        IGraph g = novo(6, GraphType.DIRECTED, rep);
+        rotular(g, "s", "v1", "v2", "v3", "v4", "t");
+        int[][] arcos = {
+            {0, 1, 16}, {0, 2, 13}, {1, 3, 12}, {2, 1, 4}, {2, 4, 14},
+            {3, 2, 9}, {3, 5, 20}, {4, 3, 7}, {4, 5, 4}
+        };
+        for (int[] a : arcos) {
+            g.addEdge(a[0], a[1], a[2]);
+        }
+        return g;
+    }
+
     private static IGraph novo(int n, GraphType tipo, GraphReader.Representacao rep) {
         return rep == GraphReader.Representacao.LA ? new AdjListGraph(n, tipo) : new AdjMatrixGraph(n, tipo);
     }
