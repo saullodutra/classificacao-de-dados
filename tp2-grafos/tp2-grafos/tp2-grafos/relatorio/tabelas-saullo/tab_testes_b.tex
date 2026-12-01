@@ -1,0 +1,19 @@
+\begin{tabular}{llrrrrrc}
+\toprule
+Algoritmo & Comparação & $|V|$ & med.$_1$ (ms) & med.$_2$ (ms) & razão & $p$ (Holm) & Rejeita $\approx$? \\
+\midrule
+Bellman-Ford & LA: $\mathcal{E}$ $\times$ $\mathcal{D}$ & 100 & 1,054 & 2,837 & 2,69 & $<10^{-4}$ & sim \\
+Bellman-Ford & MA: $\mathcal{E}$ $\times$ $\mathcal{D}$ & 100 & 4,838 & 8,866 & 1,83 & $<10^{-4}$ & sim \\
+Bellman-Ford & LA: $\mathcal{E}$ $\times$ $\mathcal{D}$ & 200 & 6,97 & 28,66 & 4,11 & $<10^{-4}$ & sim \\
+Bellman-Ford & MA: $\mathcal{E}$ $\times$ $\mathcal{D}$ & 200 & 52,44 & 103,03 & 1,96 & $<10^{-4}$ & sim \\
+Bellman-Ford & LA: $\mathcal{E}$ $\times$ $\mathcal{D}$ & 500 & 117,44 & 319,97 & 2,72 & $<10^{-4}$ & sim \\
+Bellman-Ford & MA: $\mathcal{E}$ $\times$ $\mathcal{D}$ & 500 & 596,60 & 1.326,77 & 2,22 & $<10^{-4}$ & sim \\
+\midrule
+Dijkstra & LA: $\mathcal{E}$ $\times$ $\mathcal{D}$ & 100 & 0,075 & 0,150 & 1,99 & $<10^{-4}$ & sim \\
+Dijkstra & MA: $\mathcal{E}$ $\times$ $\mathcal{D}$ & 100 & 0,135 & 0,233 & 1,73 & $<10^{-4}$ & sim \\
+Dijkstra & LA: $\mathcal{E}$ $\times$ $\mathcal{D}$ & 200 & 0,247 & 0,627 & 2,53 & $<10^{-4}$ & sim \\
+Dijkstra & MA: $\mathcal{E}$ $\times$ $\mathcal{D}$ & 200 & 0,433 & 0,888 & 2,05 & $<10^{-4}$ & sim \\
+Dijkstra & LA: $\mathcal{E}$ $\times$ $\mathcal{D}$ & 500 & 1,037 & 3,429 & 3,31 & $<10^{-4}$ & sim \\
+Dijkstra & MA: $\mathcal{E}$ $\times$ $\mathcal{D}$ & 500 & 1,821 & 5,232 & 2,87 & $<10^{-4}$ & sim \\
+\bottomrule
+\end{tabular}

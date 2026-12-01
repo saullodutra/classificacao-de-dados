@@ -1,0 +1,338 @@
+\documentclass[12pt]{article}
+
+% Modelo de artigos da SBC (sbc-template.sty, versão 2017)
+\usepackage{sbc-template}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx,url}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\sloppy
+\graphicspath{{figuras/}}
+
+\newcommand{\Esp}{\mathcal{E}}
+\newcommand{\Den}{\mathcal{D}}
+
+\title{Lista de Adjacência ou Matriz de Adjacência? Avaliação Experimental dos Algoritmos de
+Bellman-Ford e Dijkstra em Java}
+
+\author{João Vitor Munhoz Teixeira\inst{1}, Saullo Guilherme dos Santos Dutra\inst{1}}
+
+\address{Engenharia de Computação -- Universidade Federal do Pampa (UNIPAMPA)\\
+  Campus Bagé -- RS -- Brasil
+  \email{\{joaoteixeira.aluno,saullodutra.aluno\}@unipampa.edu.br}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This paper implements in Java the adjacency list (AL) and adjacency matrix (AM) graph
+representations and nine graph algorithms, and experimentally evaluates how the representation and
+the graph density affect the running time of the Bellman-Ford and Dijkstra algorithms, on 15 graphs
+with 1,800 measurements per machine. The null hypotheses of both factors were rejected. AL was
+faster in almost every configuration, but its advantage shrank as density grew, and on the largest
+dense graph AM was 1.4 times faster in Bellman-Ford. A replication on a second machine with a larger
+cache confirmed the rejection of the hypotheses but not the inversion, which seems to depend on the
+cache size.
+\end{abstract}
+
+\begin{resumo}
+Este trabalho implementa em Java as representações de grafos por lista (LA) e por matriz de
+adjacência (MA) e nove algoritmos de grafos, e avalia experimentalmente como a representação e a
+densidade do grafo afetam o tempo de execução dos algoritmos de Bellman-Ford e Dijkstra, em 15
+grafos e 1.800 medições por máquina. As hipóteses nulas dos dois fatores foram rejeitadas. A LA foi
+mais rápida em quase todas as configurações, mas a vantagem dela diminuiu com a densidade, e no
+maior grafo denso a MA foi 1,4 vez mais rápida no Bellman-Ford. Uma replicação numa segunda máquina,
+com cache maior, confirmou a rejeição das hipóteses, mas não a inversão, que parece depender do
+tamanho da cache.
+\end{resumo}
+
+% ===============================================================
+\section{Introdução}
+% ===============================================================
+
+As duas formas clássicas de representar um grafo são a lista de adjacência (LA) e a matriz de
+adjacência (MA). Segundo \cite{cormen}, a LA é mais apropriada para grafos esparsos
+($|E| \ll |V|^2$) e a MA para grafos densos ($|E| \approx |V|^2$). Essa recomendação vem da análise
+assintótica, que ignora constantes, a memória cache e os detalhes da máquina virtual Java.
+
+Este artigo é o Trabalho Prático 2 do componente Algoritmos e Classificação de Dados. O trabalho
+implementa em Java as duas representações e os algoritmos de grafos estudados, e verifica
+experimentalmente se a representação e a densidade afetam o tempo de execução dos algoritmos de
+caminho mínimo de origem única de Bellman-Ford e de Dijkstra.
+
+% ===============================================================
+\section{Fundamentação e implementação}\label{sec:fund}
+% ===============================================================
+
+Na LA, cada vértice guarda a lista dos seus vizinhos: a memória é $\Theta(V+E)$ e percorrer os
+vizinhos de $u$ custa $\Theta(\text{grau}(u))$. Na MA, a posição $(u,v)$ de uma matriz
+$|V|\times|V|$ guarda a aresta: a memória é $\Theta(V^2)$, o teste de aresta custa $O(1)$, mas
+percorrer os vizinhos de $u$ custa $\Theta(V)$. A densidade de um dígrafo é
+$D = |E| / (|V|(|V|-1))$ \cite{wikidense}, próxima de 0 em grafos esparsos e de 1 em densos.
+
+A Tabela~\ref{tab:algs} lista os algoritmos implementados e o custo de cada um nas duas
+representações. Bellman-Ford e Dijkstra percorrem as vizinhanças $\text{Adj}[u]$; na MA, cada uma
+custa $\Theta(V)$, e por isso o Bellman-Ford passa de $O(VE)$ para $O(V^3)$, uma razão
+$V^2/E \approx 1/D$, e o Dijkstra ganha um termo $\Theta(V^2)$.
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Algoritmos implementados, restrições de entrada e custo em cada representação}\label{tab:algs}
+\begin{tabular}{llll}
+\toprule
+Algoritmo & Exige & Custo com LA & Custo com MA \\
+\midrule
+Busca em largura e em profundidade & --- & $O(V+E)$ & $O(V^2)$ \\
+Ordenação topológica & dígrafo acíclico & $O(V+E)$ & $O(V^2)$ \\
+Kruskal & não dirigido, ponderado & $O(E\log E)$ & $O(E\log E)$ \\
+Prim (heap binário) & não dirigido, ponderado & $O(E\log V)$ & $O(V^2 + E\log V)$ \\
+Bellman-Ford & dirigido, ponderado & $O(VE)$ & $O(V^3)$ \\
+Dijkstra (heap binário) & dirigido, pesos $\ge 0$ & $O((V+E)\log V)$ & $O(V^2 + E\log V)$ \\
+Floyd-Warshall & dirigido, ponderado & $\Theta(V^3)$ & $\Theta(V^3)$ \\
+Ford-Fulkerson (Edmonds-Karp) & dirigido, capacidades $\ge 0$ & $O(VE^2)$ & $O(VE^2)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O código segue o modelo de classes UML da disciplina. A interface \texttt{IGraph} é implementada por
+\texttt{AdjListGraph} e \texttt{AdjMatrixGraph}, para grafos e dígrafos, ponderados ou não, e cada
+algoritmo é uma classe própria que usa apenas \texttt{IGraph}, de modo que funciona com as duas
+representações. A classe \texttt{Main} oferece um menu que mostra, para cada algoritmo, o grafo de
+entrada, o resultado e o tempo de execução. Todos os algoritmos foram conferidos com os exemplos do
+Cormen nas duas representações; por exemplo, o Floyd-Warshall reproduz a matriz $D^{(5)}$ do livro
+e o Ford-Fulkerson encontra o fluxo máximo de 23.
+
+% ===============================================================
+\section{Planejamento do experimento}\label{sec:plan}
+% ===============================================================
+
+Seguindo \cite{wohlin} e \cite{travassos}: \textbf{analisar} as formas de representação de grafos
+(LA e MA) e os tipos de grafos ($\Esp$ e $\Den$) \textbf{para o propósito de} avaliação
+\textbf{com respeito ao} tempo de execução de implementações em Java dos algoritmos de Bellman-Ford
+e de Dijkstra \textbf{do ponto de vista do} programador \textbf{no contexto de} estudos sobre grafos
+no componente de Algoritmos e Classificação de Dados.
+
+O Fator A é a representação (LA ou MA) e o Fator B, o tipo de grafo (esparso $\Esp$ ou denso
+$\Den$). A variável de resposta é o tempo de execução; a memória ocupada é medida como complemento.
+O algoritmo e o número de vértices são variáveis de bloqueio: as hipóteses são testadas para cada
+combinação. Com $\mu$ como a média do tempo, as hipóteses do enunciado são:
+\begin{align*}
+H_0'&: (\mu_{\Esp}(LA) \approx \mu_{\Esp}(MA)) \wedge (\mu_{\Den}(LA) \approx \mu_{\Den}(MA)), & H_A'&: \neg H_0'; \\
+H_0''&: (\mu_{\Esp}(LA) \approx \mu_{\Den}(LA)) \wedge (\mu_{\Esp}(MA) \approx \mu_{\Den}(MA)), & H_A''&: \neg H_0''.
+\end{align*}
+
+Os objetos são os 15 dígrafos do professor, gerados pelo GTgraph \cite{gtgraph}, com
+$|V| \in \{100, 200, 500\}$, densidades nominais de 0,2 a 1,0 e pesos de 0 a 100. O GTgraph sorteia
+arcos com reposição, então o leitor junta os arcos repetidos, mantendo o de menor peso, para que LA
+e MA representem o mesmo grafo. Por isso a densidade real vai de 0,18 a 0,63. Nos testes, $\Esp$ é
+a densidade nominal 0,2 e $\Den$ a 1,0; as intermediárias aparecem nos boxplots. Nenhum desses
+grafos é esparso no sentido de $|E| \ll |V|^2$.
+
+O projeto é fatorial completo, com 30 execuções por configuração (1.800 medições), acima do mínimo
+de 10 do enunciado, e origem no vértice 1. Como os tempos não são normais (Shapiro-Wilk com
+$p<0{,}05$ nas 24 comparações), usou-se o teste de Mann-Whitney bilateral, com correção de Holm e
+$\alpha = 0{,}05$; o teste $t$ de Welch, que compara as médias, levou às mesmas conclusões. O tamanho
+do efeito é dado pelo $\delta$ de Cliff e pela razão entre as medianas.
+
+% ===============================================================
+\section{Execução}\label{sec:exec}
+% ===============================================================
+
+O experimento rodou em duas máquinas (Tabela~\ref{tab:ambiente}): a máquina 1 fornece os resultados
+principais, e a máquina 2, a replicação da Seção~\ref{sec:replicacao}. Para cada arquivo, a classe
+\texttt{Experimento} lê o grafo nas duas representações, fora da medição, e confere que as quatro
+combinações (representação $\times$ algoritmo) dão as mesmas distâncias. Depois mede a memória de
+cada representação, executa cada combinação 5 vezes sem medir, para aquecer o compilador JIT, e faz
+30 rodadas em que as quatro combinações executam numa ordem sorteada, medida com
+\texttt{System.nanoTime()}. Antes do primeiro arquivo há um aquecimento global de 3 segundos.
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Ambiente de execução}\label{tab:ambiente}
+\begin{tabular}{lll}
+\toprule
+ & Máquina 1 (João) & Máquina 2 (Saullo) \\
+\midrule
+Processador & Ryzen 3 3200G (4 núcleos, L3 4\,MB) & Ryzen 7 5825U (8 núcleos, L3 16\,MB) \\
+Memória & 16\,GB DDR4 2666\,MHz & 16\,GB (8\,GB para o WSL2) \\
+Sistema & Windows 11 (10.0.26300) & Ubuntu 24.04 no WSL2 (Windows 11) \\
+Java & OpenJDK 25.0.4.1 (Zulu), \texttt{-Xmx2g} & \texttt{-Xmx2g} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===============================================================
+\section{Resultados e análise}\label{sec:res}\label{sec:analise}
+% ===============================================================
+
+As Tabelas~\ref{tab:desc_bf} e~\ref{tab:desc_dij} e as Figuras~\ref{fig:box_bf}
+e~\ref{fig:box_dij} mostram os resultados da máquina 1. A variabilidade é baixa: 57 das 60 células
+têm coeficiente de variação abaixo de 25\%. O Bellman-Ford é de 27 a 337 vezes mais lento que o
+Dijkstra nos mesmos grafos.
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Bellman-Ford na máquina 1: tempos de execução (30 execuções por célula)}\label{tab:desc_bf}
+\input{tabelas/tab_desc_bf.tex}
+\end{table}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Dijkstra na máquina 1: tempos de execução (30 execuções por célula)}\label{tab:desc_dij}
+\input{tabelas/tab_desc_dij.tex}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{fig_box_bf.pdf}
+\caption{Bellman-Ford na máquina 1: boxplots dos tempos por número de vértices, densidade e representação.}
+\label{fig:box_bf}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{fig_box_dij.pdf}
+\caption{Dijkstra na máquina 1: boxplots dos tempos por número de vértices, densidade e representação.}
+\label{fig:box_dij}
+\end{figure}
+
+\subsection{Fator A: representação}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Fator A (LA $\times$ MA) na máquina 1: medianas, razão MA/LA e teste de Mann-Whitney com correção de Holm}\label{tab:testes_a}
+\input{tabelas/tab_testes_a.tex}
+\end{table}
+
+Na Tabela~\ref{tab:testes_a}, 11 das 12 comparações rejeitam a igualdade ($p < 10^{-6}$,
+$|\delta| \ge 0{,}81$), e em todos os casos a comparação no grafo esparso rejeita.
+\textbf{Rejeita-se $H_0'$}. A LA foi mais rápida em dez comparações, de 1,6 a 2,9 vezes no
+Bellman-Ford e de 1,2 a 1,5 vez no Dijkstra. A diferença é maior no Bellman-Ford porque cada uma das
+suas $|V|-1$ passadas percorre todas as vizinhanças.
+
+A razão MA/LA cai com a densidade (Figura~\ref{fig:razao}), como prevê $V^2/E \approx 1/D$. No grafo
+maior e mais denso ($|V|=500$, $D \approx 0{,}63$), a vantagem \textbf{se inverteu} no Bellman-Ford,
+em que a MA foi 1,4 vez mais rápida em todas as execuções (1.969\,ms contra 2.798\,ms), e
+desapareceu no Dijkstra (razão 1,003, $p = 0{,}40$). Pela contagem de operações, a MA só empataria
+num grafo completo. Ela ganhou antes provavelmente por causa da cache: de $D=0{,}18$ a $0{,}63$, o
+tempo da LA cresceu 9,9 vezes, contra 3,5 vezes no número de relaxamentos. O grafo denso em LA ocupa
+cerca de 7\,MB, mais que os 4\,MB de cache L3 da máquina 1, e a LA acessa objetos \texttt{Edge}
+espalhados no heap, enquanto a MA varre a linha da matriz em sequência.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.92\linewidth]{fig_razao.pdf}
+\caption{Máquina 1: razão entre as medianas (MA / LA) em função da densidade real. Abaixo da linha
+tracejada, a MA é mais rápida.}
+\label{fig:razao}
+\end{figure}
+
+\subsection{Fator B: tipo de grafo}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Fator B ($\Esp \times \Den$) na máquina 1: medianas, razão $\Den/\Esp$ e teste de Mann-Whitney com correção de Holm}\label{tab:testes_b}
+\input{tabelas/tab_testes_b.tex}
+\end{table}
+
+As 12 comparações rejeitam a igualdade (Tabela~\ref{tab:testes_b}), e \textbf{rejeita-se $H_0''$}.
+Os grafos densos, com cerca de 3,5 vezes mais arestas, foram de 2,0 a 9,9 vezes mais lentos. O
+efeito foi maior na LA (2,6 a 9,9) que na MA (2,0 a 2,9), porque na MA a varredura de $\Theta(V)$
+por vizinhança não depende de $|E|$. O teste de Kruskal-Wallis com as cinco densidades também
+rejeita a igualdade em todas as 12 combinações ($p < 10^{-22}$).
+
+\subsection{Memória}
+
+Na Tabela~\ref{tab:memoria}, a MA ocupou de 2\% a 43\% mais memória que a LA. A diferença é menor
+que a prevista por $\Theta(V^2)$ contra $\Theta(V+E)$ porque, nas duas implementações, os objetos
+\texttt{Edge} dominam a memória; a matriz só acrescenta $|V|^2$ referências (cerca de 1\,MB para
+$|V|=500$).
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Memória ocupada pelo grafo na máquina 1 (mediana de 5 construções)}\label{tab:memoria}
+\input{tabelas/tab_memoria.tex}
+\end{table}
+
+% ===============================================================
+\section{Replicação em uma segunda máquina}\label{sec:replicacao}
+% ===============================================================
+
+O experimento foi repetido por inteiro na máquina 2, com o mesmo código, os mesmos grafos e a mesma
+semente. As 24 comparações rejeitaram a igualdade ($p < 10^{-7}$), e \textbf{$H_0'$ e $H_0''$ também
+foram rejeitadas}. Mas a LA foi mais rápida em todas as configurações, de 3,0 a 7,5 vezes no
+Bellman-Ford e de 1,4 a 1,9 vez no Dijkstra, e \textbf{a inversão não apareceu}
+(Tabela~\ref{tab:replicacao}).
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Fator A nas duas máquinas: razão entre as medianas (MA/LA) e se o teste de Mann-Whitney
+com correção de Holm rejeitou a igualdade}\label{tab:replicacao}
+\input{tabelas-saullo/tab_replicacao.tex}
+\end{table}
+
+Isso reforça a explicação pela cache. Na máquina 2, com 16\,MB de L3, o grafo denso de 7\,MB cabe na
+cache, e o tempo da LA no Bellman-Ford com $|V|=500$ cresceu só 2,7 vezes do grafo esparso para o
+denso, sem o salto da máquina 1. Como as máquinas também diferem em sistema e geração de processador,
+isso não prova a explicação, mas a torna bem mais provável. A máquina 2 teve variabilidade maior
+(41 de 60 células com CV abaixo de 25\%), provavelmente por ser um notebook rodando dentro de uma
+máquina virtual, mas as diferenças entre LA e MA são grandes o bastante para não afetar os testes.
+
+% ===============================================================
+\section{Ameaças à validade}\label{sec:ameacas}
+% ===============================================================
+
+Os tempos vêm de computadores pessoais, sujeitos a outros processos, ao compilador JIT e ao coletor de
+lixo; a ordem sorteada, o aquecimento e as 30 repetições atenuam esses efeitos, mas os valores
+absolutos e as razões mudam entre máquinas, como mostrou a replicação. A classificação em esparso e
+denso usou as densidades extremas, e nenhum grafo é realmente esparso ou completo. Os resultados valem
+para estas implementações: uma MA com pesos em \texttt{double[][]} seria mais rápida. A memória é
+estimada pela diferença de heap.
+
+% ===============================================================
+\section{Conclusões}\label{sec:conc}
+% ===============================================================
+
+O trabalho implementou em Java as duas representações de grafos e os algoritmos estudados na
+disciplina, conferidos com os exemplos do Cormen e demonstrados por um menu. No experimento, as
+duas hipóteses nulas foram rejeitadas nas duas máquinas: a representação e o tipo de grafo afetam o
+tempo de execução. A LA teve a menor mediana em 58 das 60 configurações das duas máquinas, e
+ocupou menos memória, mas a vantagem dela diminuiu com a densidade. Na máquina com cache de 4\,MB,
+a MA foi mais rápida no Bellman-Ford no grafo maior e mais denso; na máquina com cache de 16\,MB,
+isso não aconteceu. Para um programador, a LA é a escolha mais segura nesses algoritmos, e a MA pode
+valer a pena em grafos grandes e densos que não cabem na cache, o que deve ser medido na máquina em
+que o programa vai rodar.
+
+\section*{Dados e código}
+Tudo está na pasta \texttt{tp2-grafos} do repositório: o código-fonte, os tempos e a memória de cada
+máquina (\texttt{resultados-joao/} e \texttt{resultados-saullo/}), o script de análise
+\texttt{analise/analise.py} e as estatísticas que ele gera (\texttt{analise/saida/} e
+\texttt{analise/saida-saullo/}).
+
+\begin{thebibliography}{}
+
+\bibitem[Cormen et al. 2024]{cormen}
+Cormen, T.~H., Leiserson, C.~E., Rivest, R.~L. e Stein, C. (2024).
+\newblock {\em Algoritmos: teoria e prática}.
+\newblock GEN LTC, Rio de Janeiro, 4.~edição.
+
+\bibitem[GTgraph 2024]{gtgraph}
+GTgraph (2024).
+\newblock GTgraph: a suite of synthetic random graph generators.
+\newblock \url{https://github.com/Bader-Research/GTgraph}.
+
+\bibitem[Travassos et al. 2002]{travassos}
+Travassos, G.~H., Gurov, D. e Amaral, E. A. G.~do (2002).
+\newblock Introdução à engenharia de software experimental.
+\newblock Relatório Técnico RT-ES-590/02, COPPE/UFRJ, Rio de Janeiro.
+
+\bibitem[Wikipedia 2024]{wikidense}
+Wikipedia (2024).
+\newblock Dense graph.
+\newblock \url{https://en.wikipedia.org/wiki/Dense_graph}.
+
+\bibitem[Wohlin et al. 2012]{wohlin}
+Wohlin, C., Runeson, P., Höst, M., Ohlsson, M.~C., Regnell, B. e Wesslén, A. (2012).
+\newblock {\em Experimentation in Software Engineering}.
+\newblock Springer, Berlin.
+
+\end{thebibliography}
+
+\end{document}

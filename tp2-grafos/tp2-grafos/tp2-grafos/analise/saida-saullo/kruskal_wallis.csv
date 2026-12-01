@@ -1,0 +1,13 @@
+algoritmo,V,repr,H,p
+Bellman-Ford,100,LA,82.5827,4.93905e-17
+Bellman-Ford,100,MA,54.7922,3.59164e-11
+Bellman-Ford,200,LA,139.231,4.12261e-29
+Bellman-Ford,200,MA,133.576,6.69214e-28
+Bellman-Ford,500,LA,136.963,1.26113e-28
+Bellman-Ford,500,MA,132.953,9.09329e-28
+Dijkstra,100,LA,97.5816,3.21796e-20
+Dijkstra,100,MA,74.1737,2.97961e-15
+Dijkstra,200,LA,120.427,4.32867e-25
+Dijkstra,200,MA,112.134,2.55154e-23
+Dijkstra,500,LA,122.911,1.27578e-25
+Dijkstra,500,MA,122.93,1.26415e-25
