@@ -7,7 +7,7 @@ O TP2 tem:
 - a ordenação topológica, Kruskal, Prim, Bellman-Ford e Dijkstra (parte 2);
 - Floyd-Warshall e Ford-Fulkerson (parte 3);
 - o experimento LA × MA com Bellman-Ford e Dijkstra, com os boxplots e os testes de hipótese;
-- o artigo em LaTeX (`relatorio/artigo.tex` e `relatorio/artigo.pdf`);
+- o artigo em LaTeX no modelo da SBC (`relatorio/artigo.tex`, `relatorio/artigo.pdf` e `relatorio/sbc-template.sty`);
 - um menu que mostra o grafo de entrada, o algoritmo executado, o resultado e o tempo de execução.
 
 ## Como rodar
@@ -45,7 +45,7 @@ depois em MA, mostrando o grafo de entrada, o resultado e o tempo.
    Kruskal e Prim rodam numa versão não dirigida do grafo (ver abaixo). A saída também
    confere se Dijkstra e Bellman-Ford encontraram as mesmas distâncias. O Ford-Fulkerson usa o
    vértice 0 como fonte e o último como sumidouro.
-12. Roda o experimento completo (ver abaixo) e grava os CSV em `resultados/`.
+12. Roda o experimento completo (ver abaixo) e grava os CSV em `resultados/` (para não misturar com os dados do artigo, que estão em `resultados-joao/` e `resultados-saullo/`).
 
 Os tempos são medidos com `System.nanoTime()`, só em volta do algoritmo, depois de 5
 execuções de aquecimento da JVM, que são descartadas.
@@ -140,7 +140,7 @@ Os algoritmos usam só os métodos de `IGraph`, então funcionam com as duas rep
 ## Experimento
 
 ```
-./roda_experimento.sh          # compila, roda o experimento (alguns minutos) e grava resultados/*.csv
+./roda_experimento.sh          # compila, roda o experimento (alguns minutos) e grava resultados-joao/*.csv
 python3 analise/analise.py     # estatísticas, testes, boxplots e tabelas do artigo
 cd relatorio && latexmk -pdf artigo.tex
 ```
@@ -152,19 +152,34 @@ cd relatorio && latexmk -pdf artigo.tex
 - Antes de medir, o programa confere que LA e MA, com Bellman-Ford e Dijkstra, dão as mesmas distâncias.
 - Testes: Mann-Whitney bilateral com correção de Holm (os tempos não são normais pelo Shapiro-Wilk).
 
-Resultado (experimento rodado no PC do João: Ryzen 3 3200G, 16 GB, Windows): a LA foi mais rápida em
+Resultado (experimento rodado no PC do João: Ryzen 3 3200G, 16 GB, Windows 11, OpenJDK 25): a LA foi mais rápida em
 quase todas as configurações (1,6 a 2,9× no Bellman-Ford e 1,2 a 1,6× no Dijkstra), mas a vantagem dela
 diminui quando a densidade cresce. No grafo de 500 vértices mais denso, a MA foi 1,4× mais rápida no
 Bellman-Ford e as duas empataram no Dijkstra. Os grafos densos foram 2,0 a 9,9× mais lentos. As duas
 hipóteses nulas foram rejeitadas (23 das 24 comparações com p < 10⁻⁶). Os detalhes estão no artigo.
 
+### Replicação na máquina do Saullo
+
+O experimento foi repetido por inteiro no PC do Saullo (Ryzen 7 5825U, L3 de 16 MB, Ubuntu 24.04 no WSL2).
+As duas hipóteses nulas também foram rejeitadas, mas lá a LA foi mais rápida em todas as configurações
+(3,0 a 7,5× no Bellman-Ford e 1,4 a 1,9× no Dijkstra) e a inversão não apareceu. A explicação mais provável
+é a cache: o grafo denso de 500 vértices em LA (~7 MB) não cabe na L3 de 4 MB do PC do João, mas cabe na de
+16 MB. Ver a seção 8 do artigo.
+
+```
+python3 analise/analise.py saullo          # analisa resultados-saullo/ sem mexer na análise principal
+python3 analise/compara_maquinas.py        # tabela comparando as duas máquinas
+```
+
 | Pasta / arquivo | Conteúdo |
 |---|---|
-| `resultados/tempos.csv` | cada tempo individual (gerado pelo experimento) |
-| `resultados/memoria.csv` | memória de cada representação (gerado pelo experimento) |
+| `resultados-joao/tempos.csv` | cada tempo individual (gerado pelo experimento) |
+| `resultados-joao/memoria.csv` | memória de cada representação (gerado pelo experimento) |
 | `analise/saida/estatisticas.csv` | média, mediana, desvio, CV e IC 95% |
 | `analise/saida/testes_hipoteses.csv` | testes dos fatores A e B |
 | `analise/saida/kruskal_wallis.csv` | comparação entre as cinco densidades |
-| `relatorio/` | artigo, figuras e tabelas |
+| `resultados-saullo/` | tempos e memória da máquina do Saullo (gerados pelo experimento) |
+| `analise/saida-saullo/` | estatísticas e testes da máquina do Saullo |
+| `relatorio/` | artigo, figuras e tabelas (as da máquina do Saullo em `figuras-saullo/` e `tabelas-saullo/`) |
 
 Rodando de novo em outra máquina os valores mudam; o script e a análise geram tudo de novo.

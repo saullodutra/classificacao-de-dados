@@ -1,8 +1,8 @@
 """
 TP2 - Análise do experimento LA x MA (Bellman-Ford e Dijkstra).
 
-Lê resultados/tempos.csv e resultados/memoria.csv (gerados pelo experimento; a pasta resultados/
-só tem o que o experimento gera) e grava em analise/saida/:
+Lê resultados-joao/tempos.csv e resultados-joao/memoria.csv (gerados pelo experimento; as pastas
+resultados-* só têm o que o experimento gera) e grava em analise/saida/:
   - estatisticas.csv     média, mediana, desvio, mín, máx, CV e IC 95% por configuração
   - testes_hipoteses.csv testes das hipóteses do Fator A e do Fator B
   - kruskal_wallis.csv   comparação entre as cinco densidades
@@ -14,7 +14,11 @@ Grafo esparso (Ɛ) e denso (Ɗ): nas hipóteses, Ɛ = densidade nominal 0,2 e Ɗ
 nominal 1,0 (os extremos da tabela do enunciado). As densidades intermediárias entram nos
 boxplots e na análise complementar (teste de Kruskal-Wallis entre as cinco densidades).
 
-Uso: python3 analise/analise.py   (a partir da pasta tp2-grafos)
+Uso (a partir da pasta tp2-grafos):
+  python3 analise/analise.py                 analisa resultados-joao/ (máquina 1, usada no artigo)
+  python3 analise/analise.py saullo          analisa resultados-saullo/ e grava em analise/saida-saullo/,
+                                             relatorio/figuras-saullo/ e relatorio/tabelas-saullo/,
+                                             sem mexer na análise principal
 """
 from pathlib import Path
 import numpy as np
@@ -30,11 +34,13 @@ except locale.Error:
     pass
 
 RAIZ = Path(__file__).resolve().parent.parent
-RES = RAIZ / "resultados"
-SAIDA = RAIZ / "analise" / "saida"
+import sys
+SUF = "-" + sys.argv[1] if len(sys.argv) > 1 else ""
+RES = RAIZ / ("resultados" + (SUF or "-joao"))
+SAIDA = RAIZ / "analise" / ("saida" + SUF)
 SAIDA.mkdir(parents=True, exist_ok=True)
-FIG = RAIZ / "relatorio" / "figuras"
-TAB = RAIZ / "relatorio" / "tabelas"
+FIG = RAIZ / "relatorio" / ("figuras" + SUF)
+TAB = RAIZ / "relatorio" / ("tabelas" + SUF)
 FIG.mkdir(parents=True, exist_ok=True)
 TAB.mkdir(parents=True, exist_ok=True)
 
