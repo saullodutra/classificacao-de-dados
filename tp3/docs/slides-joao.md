@@ -1,8 +1,9 @@
 # Conteúdo dos slides — parte do João
 
 Roteiro dos slides sobre o problema, os requisitos e as buscas por prefixo.
-Ordem sugerida na apresentação: slides 1 a 3 do João → slides do Saullo (estrutura) →
-slides 4 a 9 do João (buscas e resultados) → demonstração.
+Ordem sugerida na apresentação (cobre o que o enunciado pede: requisitos, projeto da solução
+e solução construída): slides 1 a 4 do João (problema, requisitos, por que Trie, projeto) →
+slides do Saullo (estrutura) → slides 5 a 10 do João (buscas e resultados) → demonstração.
 
 ---
 
@@ -50,7 +51,62 @@ n = palavras no dicionário, L = tamanho da palavra/prefixo, k = sugestões
 
 ---
 
-## Slide 4 — Auto-complete (`keysWithPrefix`)
+## Slide 4 — Projeto da solução (classes)
+
+```mermaid
+classDiagram
+    direction LR
+    class App {
+        -Trie trie
+        +main(args)
+        -autoComplete()
+        -verificarPalavra()
+        -adicionarPalavra()
+        -removerPalavra()
+        -maiorPrefixo()
+        -estatisticas()
+    }
+    class WordLoader {
+        +carregar(arquivo, trie) Resultado
+        ~normalizar(palavra) String
+        ~ehValida(palavra) boolean
+    }
+    class Trie {
+        -TrieNode raiz
+        -int tamanho
+        +insert(palavra) boolean
+        +contains(palavra) boolean
+        +delete(palavra) boolean
+        +size() int
+        +keysWithPrefix(prefixo, limite) List~String~
+        +sugestoesMaisCurtas(prefixo, limite) List~String~
+        +longestPrefixOf(texto) String
+        +countWithPrefix(prefixo) int
+        +palavrasParecidas(palavra, maxDist, limite) List~String~
+    }
+    class TrieNode {
+        -Map~Character, TrieNode~ filhos
+        -boolean fimDePalavra
+    }
+    App --> Trie : usa
+    App ..> WordLoader : carrega o arquivo
+    WordLoader ..> Trie : insere as palavras
+    Trie *-- "1" TrieNode : raiz
+    TrieNode *-- "0..*" TrieNode : filhos
+```
+
+- **Camadas:** `trie` (estrutura de dados, não sabe nada de arquivo ou menu) e `app`
+  (leitura do arquivo e interação no terminal)
+- `Trie` **tem** uma raiz; cada `TrieNode` **tem** vários filhos (composição recursiva)
+- Divisão do trabalho: Saullo → construção e manutenção (`insert`, `contains`, `delete`,
+  `WordLoader`); João → buscas por prefixo e opções 1, 5 e 6 do menu
+- Fluxo: `App` → `WordLoader.carregar` (CambridgeWords → Trie) → menu → métodos da `Trie`
+
+**Fala:** "Separar a estrutura da aplicação permite testar a Trie sozinha, sem menu e sem arquivo."
+
+---
+
+## Slide 5 — Auto-complete (`keysWithPrefix`)
 
 1. **Desce** pelas letras do prefixo até o nó do fim (`buscarNo`) → O(L)
 2. Percorre a **subárvore** desse nó em profundidade (DFS), montando as palavras
@@ -64,7 +120,7 @@ c → a → r e a subárvore abaixo de `r`.
 
 ---
 
-## Slide 5 — Ordenar e limitar as sugestões
+## Slide 6 — Ordenar e limitar as sugestões
 
 - **Ordem alfabética:** DFS (usa recursão, como uma pilha)
 - **Mais curtas primeiro:** BFS (usa uma **fila**) → visita a árvore **nível por nível**;
@@ -77,7 +133,7 @@ c → a → r e a subárvore abaixo de `r`.
 
 ---
 
-## Slide 6 — Maior prefixo válido (`longestPrefixOf`)
+## Slide 7 — Maior prefixo válido (`longestPrefixOf`)
 
 - Desce pelas letras do **texto** e lembra a **última posição** onde uma palavra terminava
 - Para quando o caminho acaba
@@ -89,7 +145,7 @@ um endereço IP).
 
 ---
 
-## Slide 7 — Contagem e estatísticas (`countWithPrefix`)
+## Slide 8 — Contagem e estatísticas (`countWithPrefix`)
 
 - Conta os nós marcados como fim de palavra na subárvore, **sem montar as palavras**
 - A opção 6 mostra também quantas palavras continuam por **cada próxima letra**
@@ -105,7 +161,7 @@ Próxima letra -> quantidade de palavras:
 
 ---
 
-## Slide 8 — "Você quis dizer...?" (`palavrasParecidas`)
+## Slide 9 — "Você quis dizer...?" (`palavrasParecidas`)
 
 - Quando nenhuma palavra começa com o prefixo (ex.: `computr`), sugerimos palavras com
   **até 2 letras de diferença** (distância de edição de Levenshtein)
@@ -118,7 +174,7 @@ Próxima letra -> quantidade de palavras:
 
 ---
 
-## Slide 9 — Resultados
+## Slide 10 — Resultados
 
 **Testes:** 53 testes automáticos das buscas, todos passando (`java -cp out TesteBusca`),
 incluindo a comparação com uma versão "força bruta" em 2.000 consultas aleatórias.
