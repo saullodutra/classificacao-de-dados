@@ -4,6 +4,20 @@ Trabalho Prático 3 da disciplina **Algoritmos e Classificação de Dados (ACD)*
 
 **Dupla:** Saullo e João Vitor Munhoz
 
+## Situação
+
+| Parte | Responsável | Situação |
+|---|---|---|
+| `TrieNode` e estrutura da Trie (`insert`, `contains`, `delete`, `size`) | Saullo | Concluído |
+| `WordLoader` (leitura do CambridgeWords) | Saullo | Concluído |
+| Menu: verificar, adicionar e remover palavra (opções 2, 3 e 4) | Saullo | Concluído |
+| Testes da estrutura (`TesteEstrutura`, 33 testes) | Saullo | Concluído |
+| Buscas na Trie (`keysWithPrefix`, `longestPrefixOf`, `countWithPrefix`) | João Vitor | A fazer |
+| Sugestões: limite, ordenação e palavras parecidas | João Vitor | A fazer |
+| Menu: auto-complete, maior prefixo e estatísticas (opções 1, 5 e 6) | João Vitor | A fazer |
+| Testes das buscas | João Vitor | A fazer |
+| Slides e apresentação (10/12) | Os dois | Em andamento |
+
 ## O que é
 
 Uma aplicação de terminal que sugere palavras em inglês a partir do começo digitado (prefixo), como o teclado do celular ou a barra de busca do Google. As palavras vêm do arquivo **CambridgeWords** e ficam guardadas numa **Trie** (árvore de prefixos).
@@ -55,6 +69,12 @@ data/
   CambridgeWords.txt  base de palavras
 docs/                 slides e material da apresentação
 ```
+
+## Como trabalhamos no Git
+
+- `feature/estrutura` (Saullo): estrutura da Trie, `WordLoader`, menu e testes — já na `main`
+- `feature/busca` (João Vitor): buscas por prefixo e sugestões
+- Tudo entra na `main` por Pull Request
 
 ## Como compilar e rodar
 
