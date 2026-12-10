@@ -12,10 +12,11 @@ Trabalho Prático 3 da disciplina **Algoritmos e Classificação de Dados (ACD)*
 | `WordLoader` e conversão do CambridgeWords (PDF → `.txt`, 2.987 palavras) | Saullo | Concluído |
 | Menu: verificar, adicionar e remover palavra (opções 2, 3 e 4) | Saullo | Concluído |
 | Testes da estrutura (`TesteEstrutura`, 33 testes) | Saullo | Concluído |
-| Buscas na Trie (`keysWithPrefix`, `longestPrefixOf`, `countWithPrefix`) | João Vitor | A fazer |
-| Sugestões: limite, ordenação e palavras parecidas | João Vitor | A fazer |
-| Menu: auto-complete, maior prefixo e estatísticas (opções 1, 5 e 6) | João Vitor | A fazer |
-| Testes das buscas | João Vitor | A fazer |
+| Buscas na Trie (`keysWithPrefix`, `longestPrefixOf`, `countWithPrefix`) | João Vitor | Concluído |
+| Sugestões: limite e ordem alfabética | João Vitor | Concluído |
+| Sugerir palavras parecidas quando a palavra não existe | João Vitor | Opcional (não feito) |
+| Menu: auto-complete, maior prefixo e estatísticas (opções 1, 5 e 6) | João Vitor | Concluído |
+| Testes das buscas (`TesteBusca`, 10 testes) | João Vitor | Concluído |
 | Slides e apresentação (10/12) | Os dois | Em andamento |
 
 ## O que é
