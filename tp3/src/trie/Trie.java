@@ -1,6 +1,8 @@
 package trie;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Trie (árvore de prefixos) para guardar palavras.
@@ -143,30 +145,63 @@ public class Trie {
     }
 
     // =====================================================================
-    // PARTE DO JOÃO — implementar na branch feature/busca
+    // PARTE DO JOÃO — buscas por prefixo
     // =====================================================================
 
     /**
      * AUTO-COMPLETE: todas as palavras que começam com o prefixo,
      * em ordem alfabética.
+     *
+     * 1. Desce até o nó do fim do prefixo (buscarNo).
+     * 2. Percorre tudo o que está abaixo desse nó, montando as palavras.
+     *    Como os filhos ficam num TreeMap, as palavras já saem em ordem
+     *    alfabética.
      */
     public List<String> keysWithPrefix(String prefixo) {
-        // TODO (João)
-        throw new UnsupportedOperationException("keysWithPrefix ainda não implementado");
+        List<String> resultado = new ArrayList<>();
+        TrieNode no = buscarNo(prefixo);
+        if (no != null) {
+            coletar(no, prefixo, resultado);
+        }
+        return resultado;
+    }
+
+    /** Guarda em "saida" todas as palavras abaixo de "no" (inclusive ele). */
+    private void coletar(TrieNode no, String atual, List<String> saida) {
+        if (no.isFimDePalavra()) {
+            saida.add(atual);
+        }
+        for (Map.Entry<Character, TrieNode> filho : no.getFilhos().entrySet()) {
+            coletar(filho.getValue(), atual + filho.getKey(), saida);
+        }
     }
 
     /**
      * Maior palavra da Trie que é início do texto.
      * Ex.: texto "programmingx" -> "programming".
+     *
+     * Desce pelas letras do texto e guarda a última posição em que uma
+     * palavra terminava. Para quando o caminho acaba.
+     *
+     * @return a maior palavra, ou "" se nenhuma palavra é início do texto
      */
     public String longestPrefixOf(String texto) {
-        // TODO (João)
-        throw new UnsupportedOperationException("longestPrefixOf ainda não implementado");
+        TrieNode atual = raiz;
+        int tamanhoMaior = 0;
+        for (int i = 0; i < texto.length(); i++) {
+            atual = atual.getFilho(texto.charAt(i));
+            if (atual == null) {
+                break;
+            }
+            if (atual.isFimDePalavra()) {
+                tamanhoMaior = i + 1;
+            }
+        }
+        return texto.substring(0, tamanhoMaior);
     }
 
     /** Quantas palavras começam com o prefixo. */
     public int countWithPrefix(String prefixo) {
-        // TODO (João)
-        throw new UnsupportedOperationException("countWithPrefix ainda não implementado");
+        return keysWithPrefix(prefixo).size();
     }
 }

@@ -65,6 +65,7 @@ src/
     App.java          menu no terminal
 test/
   TesteEstrutura.java testes de insert, contains, delete, size e WordLoader
+  TesteBusca.java     testes das buscas por prefixo
 data/
   CambridgeWords.txt  base de palavras (gerada a partir do PDF)
   cambridgewords.pdf  lista original da Cambridge
@@ -96,6 +97,7 @@ java -cp out app.App caminho/para/arquivo.txt
 
 # rodar os testes
 java -cp out TesteEstrutura
+java -cp out TesteBusca
 ```
 
 **No Windows**, se os acentos aparecerem estranhos no terminal, rode `chcp 65001` antes do `java`.

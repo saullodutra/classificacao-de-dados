@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 import java.util.Scanner;
 
 import trie.Trie;
@@ -138,21 +139,47 @@ public class App {
     }
 
     // =====================================================================
-    // OPÇÕES DO JOÃO — implementar na branch feature/busca
+    // OPÇÕES DO JOÃO — buscas por prefixo
     // =====================================================================
 
+    /** Quantas sugestões o auto-complete mostra. */
+    private static final int MAX_SUGESTOES = 10;
+
+    /** Opção 1: mostra as palavras que começam com o prefixo. */
     private void autoComplete() {
-        // TODO (João): ler o prefixo, chamar trie.keysWithPrefix e mostrar as sugestões
-        System.out.println("[Em desenvolvimento - parte do João]");
+        String prefixo = lerTexto("Prefixo: ");
+        if (prefixo.isEmpty()) {
+            System.out.println("Nenhum prefixo digitado.");
+            return;
+        }
+        List<String> palavras = trie.keysWithPrefix(prefixo);
+        if (palavras.isEmpty()) {
+            System.out.println("Nenhuma palavra começa com \"" + prefixo + "\".");
+            return;
+        }
+        int mostrar = Math.min(MAX_SUGESTOES, palavras.size());
+        System.out.println("Sugestões para \"" + prefixo + "\":");
+        for (int i = 0; i < mostrar; i++) {
+            System.out.println("  " + palavras.get(i));
+        }
+        System.out.println("(" + mostrar + " de " + palavras.size() + " palavras)");
     }
 
+    /** Opção 5: maior palavra do dicionário que é início do texto. */
     private void maiorPrefixo() {
-        // TODO (João): ler o texto, chamar trie.longestPrefixOf e mostrar o resultado
-        System.out.println("[Em desenvolvimento - parte do João]");
+        String texto = lerTexto("Texto: ");
+        String maior = trie.longestPrefixOf(texto);
+        if (maior.isEmpty()) {
+            System.out.println("Nenhuma palavra do dicionário é início de \"" + texto + "\".");
+        } else {
+            System.out.println("Maior palavra no início de \"" + texto + "\": \"" + maior + "\"");
+        }
     }
 
+    /** Opção 6: quantas palavras começam com o prefixo. */
     private void estatisticas() {
-        // TODO (João): ler o prefixo, chamar trie.countWithPrefix e mostrar o total
-        System.out.println("[Em desenvolvimento - parte do João]");
+        String prefixo = lerTexto("Prefixo: ");
+        int total = trie.countWithPrefix(prefixo);
+        System.out.println(total + " palavra(s) começam com \"" + prefixo + "\".");
     }
 }
