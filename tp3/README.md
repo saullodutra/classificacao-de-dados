@@ -9,7 +9,7 @@ Trabalho Prático 3 da disciplina **Algoritmos e Classificação de Dados (ACD)*
 | Parte | Responsável | Situação |
 |---|---|---|
 | `TrieNode` e estrutura da Trie (`insert`, `contains`, `delete`, `size`) | Saullo | Concluído |
-| `WordLoader` (leitura do CambridgeWords) | Saullo | Concluído |
+| `WordLoader` e conversão do CambridgeWords (PDF → `.txt`, 2.987 palavras) | Saullo | Concluído |
 | Menu: verificar, adicionar e remover palavra (opções 2, 3 e 4) | Saullo | Concluído |
 | Testes da estrutura (`TesteEstrutura`, 33 testes) | Saullo | Concluído |
 | Buscas na Trie (`keysWithPrefix`, `longestPrefixOf`, `countWithPrefix`) | João Vitor | A fazer |
@@ -66,7 +66,9 @@ src/
 test/
   TesteEstrutura.java testes de insert, contains, delete, size e WordLoader
 data/
-  CambridgeWords.txt  base de palavras
+  CambridgeWords.txt  base de palavras (gerada a partir do PDF)
+  cambridgewords.pdf  lista original da Cambridge
+  converter.py        script que converte o PDF no .txt
 docs/                 slides e material da apresentação
 ```
 
@@ -98,13 +100,36 @@ java -cp out TesteEstrutura
 
 **No Windows**, se os acentos aparecerem estranhos no terminal, rode `chcp 65001` antes do `java`.
 
-## Formato do arquivo de palavras
+## Base de palavras (CambridgeWords)
 
-O `WordLoader` aceita:
+A base é a **Cambridge English: Preliminary Vocabulary List** (nível B1), indicada pelo professor. O original é um PDF (`data/cambridgewords.pdf`) com as palavras no formato `palavra (classe)`, misturadas com exemplos de uso e cabeçalhos.
+
+O script `data/converter.py` extrai a lista alfabética (páginas 5 a 43) e gera o `data/CambridgeWords.txt`, com **2.987 palavras e expressões**, uma por linha:
+
+```
+computer;n
+break down;phr v
+according to;prep phr
+```
+
+Na conversão:
+- as variantes viram palavras separadas (`a/an` → `a` e `an`; `grand(d)ad` → `grandad` e `granddad`);
+- explicações entre parênteses saem (`ad (advertisement)` → `ad`);
+- exemplos de uso e cabeçalhos são descartados.
+
+Para gerar de novo (precisa do `pdftotext`, do pacote poppler):
+
+```bash
+pdftotext -layout -f 5 -l 43 data/cambridgewords.pdf lista.txt
+python data/converter.py lista.txt data/CambridgeWords.txt
+```
+
+### Formato que o `WordLoader` aceita
+
 - uma palavra por linha; ou
 - colunas separadas por TAB, `;` ou `,` (usa a primeira coluna).
 
-Cada palavra é convertida para minúsculas. Linhas vazias, repetidas ou com caracteres que não são letras são ignoradas (hífen, apóstrofo e espaço no meio são aceitos, como em `well-known`, `don't` e `ice cream`).
+Cada palavra é convertida para minúsculas. Linhas vazias, repetidas ou com caracteres que não são letras são ignoradas (hífen, apóstrofo e espaço no meio são aceitos, como em `well-known`, `o'clock` e `ice cream`).
 
 ## Exemplos de uso
 
